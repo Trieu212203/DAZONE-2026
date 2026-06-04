@@ -1,0 +1,13 @@
+report_cat,transaction_count,unique_users
+Access_Service,135520,24209
+Obligation_Payment,80610,17107
+Goods_Transaction,31966,8665
+Interactive_Service,27261,3401
+OnDemand_Service,15807,2583
+Unknown_Group,4265,2343
+Daily_Consumption,3178,1603
+Financial_Service,964,405
+Internal_Service,770,78
+Mobility_Service,425,203
+Infrastructure_Service,242,45
+Social_Service,99,53

@@ -1,0 +1,6 @@
+Vòng 2: CASE ANALYSIS (19/5/2026 – 25/5/2026)
+Các đội thi sử dụng những kỹ năng của mình để xử lý Exploratory Data Analysis với dữ liệu của doanh nghiệp, cũng như hoàn thiện bản phân tích.
+
+Vòng 3.1: DATA ANALYSIS & SUBMISSION (TOP 10) (31/5/2026 – 7/6/2026)
+
+Các đội thi thực hiện EDA, xây dựng mô hình và phân tích dữ liệu từ dataset được cung cấp để rút ra insight và đề xuất giải pháp cho bài toán doanh nghiệp.
