@@ -8,7 +8,7 @@ Nói đơn giản, dự án giúp Home Credit chọn **đúng sản phẩm cho �
 
 ---
 
-## 1. Tóm tắt cho người không technical
+## 1. Tóm tắt
 
 Home Credit có hai sản phẩm muốn giới thiệu cho khách hàng hiện hữu:
 
