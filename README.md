@@ -1,7 +1,5 @@
 # DAZONE 2026 - Home Credit Uplift Modeling
 
-Tài liệu này giải thích toàn bộ flow dự án theo góc nhìn business, dành cho cả người không có nền tảng kỹ thuật.
-
 Mục tiêu chính của dự án không phải chỉ là dự đoán ai sẽ mua sản phẩm, mà là trả lời câu hỏi quan trọng hơn:
 
 > Với từng khách hàng, nên truyền thông **Cash Loan** hay **Credit Card** để tạo ra nhiều chuyển đổi gia tăng nhất?
