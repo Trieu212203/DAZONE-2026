@@ -78,4 +78,8 @@ Bỏ `--quick` để chạy đủ hai seed CV (khoảng 9 phút trên 4 nhân). 
 | `run_r3.py`, `r3/`, `tests/` | Pipeline vòng 3.1 |
 | `docs/r3/` | Bảng kết quả và biểu đồ của lần chạy gần nhất |
 | `Scripts/R3/` | EDA và tài liệu phân tích ban đầu |
-| `Slide/`, `Question/` | Đề thi và bài nộp vòng 2 (ZaloPay) |
+| `run_r2.py`, `r2/` | Pipeline vòng 2 (ZaloPay): framework đánh giá campaign |
+| `docs/r2/report.md` | Báo cáo vòng 2, gồm đính chính bài cũ và wireframe dashboard |
+| `Slide/`, `Question/` | Đề thi và bài nộp vòng 2 cũ (số CAC và one-time đã được đính chính) |
+
+Chạy vòng 2: giải nén `Slide/ZALO_PAY.zip` vào `Data/ZaloPay/`, rồi `python run_r2.py`.
