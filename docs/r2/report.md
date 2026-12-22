@@ -10,7 +10,7 @@ NPU chất lượng = NPU quay lại **tự nguyện** (không campaign, không 
 |---|---|
 | CAC 62.199 đ chia toàn bộ discount cả kỳ cho NPU | CAC chỉ tính discount của giao dịch đầu: **28.443 đ**. Discount 30 ngày được báo riêng |
 | One-time/mixed tính trên thời gian quan sát không đều: NPU tháng 6 có 7 tháng để quay lại, NPU tháng 12 chỉ vài ngày | Mọi NPU dùng cùng cửa sổ 30 ngày; loại 3.391 NPU chưa đủ cửa sổ khỏi phần chất lượng |
-| Giao dịch thứ hai vài phút sau cũng tính là quay lại (41% user có giao dịch thứ hai trong 1 giờ) | Chỉ tính từ sau 24 giờ |
+| Giao dịch thứ hai vài phút sau cũng tính là quay lại (trong số user có giao dịch thứ hai, 41% thực hiện trong vòng 1 giờ) | Chỉ tính từ sau 24 giờ |
 | So trực tiếp campaign ở ngành khác nhau | So với mức kỳ vọng của cùng danh mục merchant và tháng |
 | Slide ghi 8932 có 2.251 NPU, dashboard ghi 3.740 | Tính lại từ dữ liệu gốc: **3.740** |
 
@@ -54,7 +54,7 @@ Cả hai chủ yếu là nạp tiền điện thoại/data và cùng giảm 10.0
 | Discount 30 ngày mỗi NPU | 21.411 đ | 53.335 đ |
 | Chi phí / NPU chất lượng | 40.377 đ | 230.478 đ |
 
-- Ở 8932, 87% NPU thực hiện đúng giao dịch 20.000 đ, tức được giảm một nửa. NPU sau đó dùng tiếp chuỗi khuyến mãi 8934, 8935, 8936, 8938, nhưng 71% không quay lại sau 24 giờ.
+- Ở 8932, 87% NPU đủ 30 ngày quan sát thực hiện đúng giao dịch 20.000 đ, tức được giảm một nửa. NPU sau đó dùng tiếp chuỗi khuyến mãi 8934, 8935, 8936, 8938, nhưng 71% không quay lại sau 24 giờ.
 - Không thấy dấu hiệu gian lận qua thiết bị hoặc IP dùng chung, nên vấn đề nhiều khả năng nằm ở thiết kế ưu đãi và tệp khách hàng.
 
 **Đề xuất cho 8932:** nâng giá trị giao dịch tối thiểu lên 50.000 đ, và gắn ưu đãi tiếp theo với một giao dịch tự nguyện thay vì phát liền chuỗi voucher. Nên thử A/B trước khi áp dụng rộng.
