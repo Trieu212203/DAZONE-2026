@@ -66,4 +66,4 @@ Cả hai chủ yếu là nạp tiền điện thoại/data và cùng giảm 10.0
 - Chi phí chỉ gồm discount; không có doanh thu nên chưa tính được LTV/CAC thật.
 - Có 3.232 giao dịch giảm giá dù `campaignID = 0`; pipeline xem chúng là có khuyến mãi.
 
-Bảng đầy đủ: `campaigns.csv`, `actions.csv`, `monthly.csv`, `categories.csv`, `validation.csv`. Wireframe dashboard: `wireframe.png`.
+Bảng đầy đủ: `campaigns.csv`, `actions.csv`, `monthly.csv`, `categories.csv`, `validation.csv`. Dashboard: `dashboard.html` (mở bằng trình duyệt, không cần mạng).

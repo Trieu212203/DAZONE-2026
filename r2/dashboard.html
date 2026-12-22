@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZaloPay: chất lượng NPU theo campaign</title>
+<style>
+:root{--ink:#18181B;--sub:#71717A;--mute:#A1A1AA;--line:#D4D4D8;--soft:#E4E4E7;--accent:#C2410C;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px;text-wrap:balance}h2{font-size:15px;margin:0 0 4px}
+p{margin:0;color:var(--sub);font-size:13px}
+.row{display:grid;gap:12px;margin-top:12px}.row>*{min-width:0}
+.box{border:1px solid var(--line);padding:14px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}
+label{font-size:12px;color:var(--sub);display:grid;gap:3px}
+select,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:2px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.kpi{grid-template-columns:repeat(5,1fr)}.kpi b{display:block;font-size:24px;margin:2px 0}.accent{color:var(--accent)}
+.main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.two{grid-template-columns:1fr 1fr}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--sub);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+svg{display:block;width:100%;height:auto}svg text{font-size:12px;fill:var(--sub)}svg text.id{fill:var(--ink)}
+circle{cursor:pointer}circle:hover,circle:focus{stroke:var(--ink);stroke-width:2;outline:none}
+.scroll{overflow:auto;max-height:440px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--soft);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,.l{text-align:left}
+th{position:sticky;top:0;background:#fff;font-weight:600}
+th button{border:0;padding:0;font-weight:600}
+#camps tbody tr{cursor:pointer}#camps tbody tr:hover{background:#F4F4F5}
+.bar{display:inline-block;height:8px;background:var(--mute);vertical-align:middle}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--ink);padding:8px 10px;font-size:12px;display:none;z-index:9;max-width:260px}
+.cmp{display:flex;gap:12px;margin:8px 0}
+details{margin-top:12px;border:1px solid var(--line);padding:12px 14px}summary{cursor:pointer;font-weight:600}li{margin:4px 0}
+.empty{padding:30px 0;text-align:center}
+@media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:1fr 1fr}main{padding:16px}#cmp td:first-child{white-space:normal}}
+</style></head><body><main>
+<h1>Nên dồn ngân sách vào campaign nào, và dừng campaign nào?</h1>
+<p>ZaloPay, NPU có khuyến mãi ở giao dịch đầu, 06–12/2022. Chất lượng đo trong 30 ngày đầu của mỗi NPU.</p>
+<div class="filters">
+<label>Tháng NPU<select id="fMonth"></select></label>
+<label>Danh mục merchant<select id="fCat"></select></label>
+<label>Hành động<select id="fAct"></select></label>
+<label>NPU tối thiểu (biểu đồ, bảng)<select id="fMin"><option>30</option><option selected>100</option><option>200</option><option>500</option></select></label>
+<button id="reset">Xóa bộ lọc</button></div>
+<div class="row kpi" id="kpi"></div>
+<div class="row main">
+<section class="box"><h2>Campaign nào giữ khách hơn kỳ vọng mà vẫn rẻ?</h2>
+<p>Càng lên cao càng giữ khách tốt hơn campaign cùng ngành (điểm %), càng sang trái càng rẻ. Cỡ chấm là số NPU.</p>
+<div class="legend"><span><i style="background:var(--accent)"></i>Dừng/làm lại</span><span><i style="background:var(--ink)"></i>Mở rộng</span><span><i style="background:var(--mute)"></i>Còn lại</span></div>
+<div id="scatter"></div></section>
+<section class="box"><h2>Bảng campaign</h2><p id="count"></p><div class="scroll"><table id="camps"></table></div></section></div>
+<div class="row two">
+<section class="box"><h2>NPU theo tháng có chất lượng ổn định không?</h2><p>Cột là số NPU trong mẫu. Tỷ lệ là retention tự nguyện 30 ngày.</p><div id="months"></div></section>
+<section class="box"><h2>Ngành hàng nào giữ được khách?</h2><p>Theo merchant của giao dịch đầu. Thanh là retention tự nguyện.</p><div class="scroll"><table id="cats"></table></div></section></div>
+<section class="box" style="margin-top:12px"><h2>So sánh sâu hai campaign</h2><p>Mặc định: 7623 (tốt) và 8932 (chưa tốt), cùng nạp điện thoại/data và cùng giảm 10.000 đ. Theo bộ lọc tháng và danh mục ở trên.</p>
+<div class="cmp"><label>Campaign A<select id="cA"></select></label><label>Campaign B<select id="cB"></select></label></div>
+<div style="overflow:auto"><table id="cmp"></table></div></section>
+<details><summary>Định nghĩa và giả định</summary><ul>
+<li><b>Retention tự nguyện:</b> tỷ lệ NPU có giao dịch không campaign, không giảm giá từ sau 24 giờ đến hết ngày 30.</li>
+<li><b>Chi phí / NPU chất lượng:</b> toàn bộ discount 30 ngày đầu chia cho số NPU quay lại tự nguyện. Không có dữ liệu doanh thu nên chưa phải LTV/CAC.</li>
+<li><b>Kỳ vọng ngành:</b> retention tự nguyện của các campaign khác có cùng danh mục và tháng.</li>
+<li><b>Hành động</b> được gán một lần trên toàn kỳ, không đổi khi lọc. Ngưỡng: từ 100 NPU, khoảng tin cậy 95% so với cả mức chung (<span id="b1"></span>) lẫn kỳ vọng ngành, và chi phí so với <span id="b2"></span>.</li>
+<li>NPU chưa đủ 30 ngày quan sát (gần hết tháng 12) không tính vào các chỉ số chất lượng.</li>
+<li>Dữ liệu không có nhóm đối chứng: kết quả cho biết campaign nào thu hút NPU tốt hơn, chưa chứng minh campaign tạo ra chất lượng đó.</li></ul></details>
+</main><div id="tip" role="status"></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const NUM=D.fields.slice(3),rows=D.rows.map(r=>Object.fromEntries(D.fields.map((f,i)=>[f,r[i]])));
+const SMALL='Dưới 100 NPU',act=c=>D.actions[c]||SMALL,STOP='Dừng/làm lại',GO='Mở rộng';
+const nf=(x,d=0)=>x==null||!isFinite(x)?'–':x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=x=>x==null||!isFinite(x)?'–':nf(100*x,1)+'%',dong=x=>isFinite(x)?nf(x)+' đ':'–',sg=x=>isFinite(x)?(x>0?'+':'')+nf(100*x,1):'–';
+const catName=c=>c.replaceAll('_',' '),color=a=>a===STOP?'#C2410C':a===GO?'#18181B':'#A1A1AA';
+function sum(rs){const o=Object.fromEntries(NUM.map(k=>[k,0]));for(const r of rs)for(const k of NUM)o[k]+=r[k];
+ const q=(a,b)=>b?a/b:NaN;
+ return Object.assign(o,{ret:q(o.retained,o.mature),org:q(o.organic,o.mature),exp:q(o.expected,o.mature),diff:q(o.organic-o.expected,o.mature),
+ cac:q(o.cac_sum,o.npu),d30:q(o.disc30,o.mature),cpq:o.organic?o.disc30/o.organic:(o.mature?Infinity:NaN),tx:q(o.tx_back,o.mature),expn:q(o.expanded,o.mature),lateR:q(o.late,o.late_n)})}
+function by(rs,k){const m=new Map;for(const r of rs){if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)}return [...m].map(([key,v])=>({key,...sum(v)}))}
+const uniq=k=>[...new Set(rows.map(r=>r[k]))].sort();
+const opts=(el,first,vals,lab=x=>x)=>el.innerHTML=(first?`<option value="">${first}</option>`:'')+vals.map(v=>`<option value="${v}">${lab(v)}</option>`).join('');
+opts($('fMonth'),'Cả kỳ',uniq('month'),m=>m.slice(5)+'/'+m.slice(0,4));opts($('fCat'),'Tất cả',uniq('category'),catName);
+opts($('fAct'),'Tất cả',[GO,'Giữ, giảm chi phí','Theo dõi',STOP,SMALL]);
+const topIds=by(rows,'campaign').sort((a,b)=>b.npu-a.npu).filter(c=>c.mature>=30).map(c=>c.key);
+for(const [i,v] of [['cA',7623],['cB',8932]]){opts($(i),"",topIds);$(i).value=v}
+$('b1').textContent=pc(D.bench.organic_retention);$('b2').textContent=dong(D.bench.cost_per_quality);
+let sort={k:'npu',d:-1},next='cA';
+const COLS=[['key','ID',x=>x],['action','Hành động',x=>x],['npu','NPU',x=>nf(x)],['org','Tự nguyện',pc],['diff','So kỳ vọng',sg],['cac','CAC',x=>nf(x)],['cpq','Chi phí/NPU CL',x=>nf(x)]];
+function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';const b=e.target.getBoundingClientRect(),x=e.clientX||b.right,y=e.clientY||b.top;
+ t.style.left=Math.min(x+14,innerWidth-t.offsetWidth-8)+'px';t.style.top=Math.max(8,Math.min(y+14,innerHeight-t.offsetHeight-8))+'px'}
+const hide=()=>$('tip').style.display='none';
+function pick(c){if(!topIds.includes(+c))return;$(next).value=c;next=next==='cA'?'cB':'cA';compare()}
+const base=()=>rows.filter(r=>(!$('fMonth').value||r.month===$('fMonth').value)&&(!$('fCat').value||r.category===$('fCat').value));
+function compare(){const b=base(),A=+$('cA').value,B=+$('cB').value,a=sum(b.filter(r=>r.campaign===A)),z=sum(b.filter(r=>r.campaign===B));
+ const L=[['Hành động',()=>'',0],['NPU','npu',nf],['Discount giao dịch đầu / NPU','cac',dong],['Retention 30 ngày','ret',pc],['Retention tự nguyện 30 ngày','org',pc],['Kỳ vọng ngành','exp',pc],['Còn giao dịch tự nguyện ngày 31–90','lateR',pc],['Giao dịch quay lại / NPU','tx',x=>nf(x,1)],['Dùng từ 2 danh mục','expn',pc],['Discount 30 ngày / NPU','d30',dong],['Chi phí / NPU chất lượng','cpq',dong]];
+ $('cmp').innerHTML=`<thead><tr><th>Chỉ số</th><th>${A}</th><th>${B}</th></tr></thead><tbody>`+L.map(([n,k,f])=>`<tr><td>${n}</td><td>${f?f(a[k]):act(A)}</td><td>${f?f(z[k]):act(B)}</td></tr>`).join('')+'</tbody>'}
+function scatter(cs){const W=660,H=430,l=46,r=18,t=16,b=48,lo=10000,hi=2e6;cs=cs.filter(c=>c.mature>0);
+ if(!cs.length){$('scatter').innerHTML='<p class="empty">Không có campaign nào khớp bộ lọc.</p>';return}
+ const up=Math.max(.15,...cs.map(c=>c.diff))*1.15,dn=Math.min(-.15,...cs.map(c=>c.diff))*1.1;
+ const X=v=>l+Math.log(Math.min(Math.max(v,lo),hi)/lo)/Math.log(hi/lo)*(W-l-r),Y=v=>t+(up-v)/(up-dn)*(H-t-b);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Retention so với kỳ vọng và chi phí theo campaign">`;
+ for(const v of [10,20,50,100,200,500,1000])s+=`<text x="${X(v*1000)}" y="${H-26}" text-anchor="middle">${nf(v)}k</text>`;
+ s+=`<text x="${X(hi)}" y="${H-26}" text-anchor="end">≥2.000k</text><text x="${(W+l)/2}" y="${H-6}" text-anchor="middle">Chi phí / NPU chất lượng (đ, thang log)</text>`;
+ for(let v=-.6;v<=.6;v+=.2)if(v>dn&&v<up)s+=`<text x="${l-10}" y="${Y(v)+4}" text-anchor="end">${v>.01?'+':''}${Math.round(v*100)}</text>`;
+ s+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#D4D4D8"/><text x="${W-r}" y="${Y(0)-6}" text-anchor="end">bằng kỳ vọng ngành</text>`;
+ const P=[...cs].sort((a,b)=>b.npu-a.npu).map(c=>({c,x:X(c.cpq),y:Y(c.diff),R:4+Math.sqrt(c.npu)/4.5}));
+ for(const p of P)s+=`<circle tabindex="0" data-c="${p.c.key}" cx="${p.x}" cy="${p.y}" r="${p.R}" fill="${color(p.c.action)}" fill-opacity=".72" stroke="#fff" aria-label="Campaign ${p.c.key}, ${p.c.action}"/>`;
+ // Nhãn: ưu tiên campaign lớn và campaign đang so sánh; bỏ nhãn nào đè lên chấm hoặc nhãn khác.
+ const used=[],want=[...P].sort((a,b)=>([7623,8932].includes(b.c.key)-[7623,8932].includes(a.c.key))||b.c.npu-a.c.npu);let n=0;
+ for(const p of want){if(n>=9)break;const w=8*String(p.c.key).length;for(const x0 of [p.x+p.R+4,p.x-p.R-4-w]){const B={x0,x1:x0+w,y0:p.y-7,y1:p.y+7};
+  if(B.x0<l||B.x1>W||Math.abs(p.y-Y(0)+8)<14&&B.x1>W-150)continue;
+  if(P.some(q=>q!==p&&q.x+q.R>B.x0&&q.x-q.R<B.x1&&q.y+q.R>B.y0&&q.y-q.R<B.y1)||used.some(u=>u.x1>B.x0&&u.x0<B.x1&&u.y1>B.y0&&u.y0<B.y1))continue;
+  used.push(B);n++;s+=`<text class="id" pointer-events="none" x="${x0}" y="${p.y+4}">${p.c.key}</text>`;break}}
+ $('scatter').innerHTML=s+'</svg>';const M=new Map(cs.map(c=>[c.key,c]));
+ $('scatter').querySelectorAll('circle').forEach(el=>{const c=M.get(+el.dataset.c),h=`<b>Campaign ${c.key}</b><br>${c.action}<br>NPU: ${nf(c.npu)}<br>Retention tự nguyện: ${pc(c.org)} (kỳ vọng ${pc(c.exp)})<br>Chi phí/NPU chất lượng: ${dong(c.cpq)}<br>Bấm để đưa vào so sánh`;
+  el.onmousemove=el.onfocus=e=>tip(e,h);el.onmouseleave=el.onblur=hide;el.onclick=()=>pick(c.key);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c.key)}}})}
+function months(ms){ms.sort((a,b)=>a.key<b.key?-1:1);const W=600,H=230,w=W/7,mx=Math.max(...ms.map(m=>m.npu),1),all=uniq('month');
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NPU và retention theo tháng">`;
+ for(const m of ms){const i=all.indexOf(m.key),h=130*m.npu/mx,x=i*w+10,full=m.mature/m.npu>.95;
+  s+=`<rect x="${x}" y="${160-h}" width="${w-20}" height="${h}" fill="#A1A1AA"><title>${m.key}: ${nf(m.npu)} NPU, CAC ${dong(m.cac)}</title></rect><text x="${x+w/2-10}" y="${152-h}" text-anchor="middle">${nf(m.npu)}</text><text x="${x+w/2-10}" y="180" text-anchor="middle">${m.key.slice(5)}/22</text><text class="id" x="${x+w/2-10}" y="202" text-anchor="middle" font-weight="600">${full?pc(m.org):'chưa đủ'}</text>`}
+ $('months').innerHTML=s+`<line x1="0" x2="${W}" y1="160" y2="160" stroke="#D4D4D8"/></svg>`+(ms.some(m=>m.mature/m.npu<=.95)?'<p>“Chưa đủ”: phần lớn NPU chưa có 30 ngày quan sát.</p>':'')}
+function render(){const b=base(),A=$('fAct').value,f=A?b.filter(r=>act(r.campaign)===A):b,k=sum(f),all=sum(b),st=sum(b.filter(r=>act(r.campaign)===STOP)),n=new Set(f.map(r=>r.campaign)).size;
+ const share=st.disc30/all.disc30,q=st.organic/all.organic;
+ $('kpi').innerHTML=[['NPU từ campaign',nf(k.npu),nf(n)+' campaign'],['CAC giao dịch đầu',dong(k.cac),'discount giao dịch đầu / NPU'],['Retention tự nguyện 30 ngày',pc(k.org),'quay lại không cần khuyến mãi'],['Chi phí / NPU chất lượng',dong(k.cpq),'discount 30 ngày / NPU giữ được'],['Discount vào nhóm Dừng',pc(share),`tạo ${pc(q)} NPU chất lượng`]].map(([a,v,d],i)=>`<div class="box"><span>${a}</span><b class="${i===4&&share>q?'accent':''}">${v}</b><p>${d}</p></div>`).join('');
+ const cs=by(f,'campaign').filter(c=>c.mature>=+$('fMin').value).map(c=>({...c,action:act(c.key)}));
+ scatter(cs);$('count').textContent=`${nf(cs.length)} campaign đủ mức NPU tối thiểu. “Tự nguyện” là retention tự nguyện, tiền tính bằng đồng. Bấm một dòng để đưa vào so sánh.`;
+ cs.sort((x,y)=>{const a=x[sort.k],c=y[sort.k];return (a<c?-1:a>c?1:0)*sort.d});
+ $('camps').innerHTML='<thead><tr>'+COLS.map(([c,t])=>`<th class="${c==='action'?'l':''}" aria-sort="${sort.k===c?(sort.d<0?'descending':'ascending'):'none'}"><button data-k="${c}">${t}${sort.k===c?(sort.d<0?' ↓':' ↑'):''}</button></th>`).join('')+'</tr></thead><tbody>'+cs.map(c=>`<tr data-c="${c.key}">`+COLS.map(([k2,,g])=>`<td class="${k2==='action'?'l'+(c.action===STOP?' accent':''):''}">${g(c[k2])}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ $('camps').querySelectorAll('th button').forEach(e=>e.onclick=()=>{const c=e.dataset.k;sort={k:c,d:sort.k===c?-sort.d:-1};render()});
+ $('camps').querySelectorAll('tbody tr').forEach(e=>e.onclick=()=>pick(e.dataset.c));
+ months(by(f,'month'));
+ const ct=by(f,'category').filter(c=>c.mature>=30).sort((a,b)=>b.npu-a.npu);
+ $('cats').innerHTML='<thead><tr><th>Danh mục</th><th>NPU</th><th>CAC (đ)</th><th>Chi phí/NPU CL (đ)</th><th class="l">Retention tự nguyện</th></tr></thead><tbody>'+ct.map(c=>`<tr><td>${catName(c.key)}</td><td>${nf(c.npu)}</td><td>${nf(c.cac)}</td><td>${nf(c.cpq)}</td><td class="l"><span class="bar" style="width:${110*c.org}px"></span> ${pc(c.org)}</td></tr>`).join('')+'</tbody>';
+ compare()}
+for(const i of ['fMonth','fCat','fAct','fMin'])$(i).onchange=render;$('cA').onchange=$('cB').onchange=compare;
+$('reset').onclick=()=>{for(const i of ['fMonth','fCat','fAct'])$(i).value='';$('fMin').value='100';render()};
+render();
+</script></body></html>

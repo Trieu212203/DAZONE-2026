@@ -1,7 +1,7 @@
 """Pipeline vòng 2 (ZaloPay): python run_r2.py"""
 import pandas as pd
 
-from r2 import data, framework
+from r2 import dashboard, data, framework
 
 OUT = data.ROOT / "outputs" / "r2"
 
@@ -38,6 +38,7 @@ def main():
     for name, d in {"summary": summary, "campaigns": table, "monthly": monthly,
                     "categories": cat, "actions": actions, "validation": rho}.items():
         d.to_csv(OUT / f"{name}.csv")
+    dashboard.write(npu, table, bench, OUT / "dashboard.html")
     pd.options.display.width = 250
     pd.options.display.max_columns = 40
     print(summary.map("{:,.4f}".format).to_string(), "\n")
