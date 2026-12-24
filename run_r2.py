@@ -5,7 +5,7 @@
 """
 import argparse
 
-from r2 import analysis, dashboard, data, report, slides
+from r2 import analysis, dashboard, data, pptx_export, report, slides
 
 OUT = data.ROOT / "docs" / "r2"
 BUILD = data.ROOT / "outputs" / "r2"   # file trung gian, không commit
@@ -28,6 +28,8 @@ def main():
         made = slides.build(r, BUILD / "deck", "dashboard.png")
         (BUILD / "slides.html").write_text(slides.to_html(made), encoding="utf-8")
         slides.render("pdf", BUILD / "slides.html", OUT / "slides.pdf")
+        slides.render("layout", BUILD / "slides.html", BUILD / "layout.json")
+        pptx_export.build(BUILD / "layout.json", BUILD, OUT / "slides.pptx", slides.TITLE)
         print(f"{len(made)} slide")
     print(r["tables"]["actions"].round(3).to_string())
     print(f"Đã ghi vào {OUT}")

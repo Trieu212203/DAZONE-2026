@@ -42,7 +42,7 @@ td{padding:19px 20px;border-bottom:1px solid #B9D3F7}
 .map{gap:64px}.key{display:flex;align-items:center;gap:16px}.key div{width:28px;height:28px;border-radius:14px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:20px}.pair table{width:804px;font-size:26px;margin-top:18px}.pair th{padding:12px 8px;font-size:24px}.pair td{padding:18px 8px}
 .tg{color:#007A3D}.tb{color:#0033C9}.pair .go th{border-bottom-color:#00CF6A}
-.dash{gap:56px}.dash img{width:1180px;height:729px;object-fit:contain;border:2px solid #A8CBFF}.dash .side{width:425px}.dash .side p{margin-bottom:28px}
+.dash{gap:56px}.dash img{width:1180px;height:670px;object-fit:contain;border:2px solid #A8CBFF}.dash .side{width:425px}.dash .side p{margin-bottom:28px}
 .steps{display:flex;flex-direction:column;gap:56px;margin-top:44px}.step{display:flex;gap:48px;align-items:flex-start}
 .num{font-size:112px;font-weight:800;line-height:1;color:#00CF6A;width:90px}.step h3{font-size:36px;margin-bottom:10px}.step div{width:1400px}.step div p{color:#DCEAFF;font-size:30px}
 .next{background:#00CF6A;color:#06234A;padding:44px 40px;margin-top:40px;display:flex;flex-direction:column;gap:14px}.next h3{font-size:36px}.next p{font-size:30px}

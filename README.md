@@ -83,6 +83,7 @@ Bỏ `--quick` để chạy đủ hai seed CV (khoảng 9 phút trên 4 nhân). 
 | `docs/r2/report.md` | Báo cáo vòng 2: EDA, framework, kiểm chứng, so sánh campaign, đề xuất |
 | `docs/r2/dashboard.html` | Dashboard tương tác, mở trực tiếp bằng trình duyệt |
 | `docs/r2/slides.pdf` | Slide vòng 2 (17 trang, tông màu ZaloPay) |
+| `docs/r2/slides.pptx` | Bản PowerPoint của slide trên, chữ và bảng sửa được, có ghi chú người nói |
 | `docs/r2/*.csv` | Mọi bảng số dùng trong báo cáo và slide |
 | `Slide/`, `Question/` | Đề thi và bài nộp vòng 2 cũ (số CAC và one-time đã được đính chính) |
 

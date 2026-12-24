@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from r2 import analysis, dashboard, data, framework, text
+from r2 import analysis, dashboard, data, framework, pptx_export, text
 
 
 def tx(rows):
@@ -74,3 +74,20 @@ def test_text_format():
 
 def test_ab_size():
     assert 1150 < analysis.ab_size(.231) < 1250
+
+
+def test_pptx_export(tmp_path):
+    import json
+    from pptx import Presentation
+    word = lambda t, **k: dict(runs=[{"text": t, "bold": True, "color": "0033c9"}], size=40, align="start", line=1.2, lines=1, **k)
+    page = {"id": "a", "bg": "ffffff", "notes": "ghi chú", "items": [
+        dict(kind="text", box=[128, 112, 900, 60], title=True, **word("Tiêu đề")),
+        dict(kind="rect", box=[128, 300, 400, 50], fill="00a854"),
+        dict(kind="table", box=[128, 400, 800, 60], rows=[{"h": 60, "head": True, "cells": [
+            word("Ô", w=800, fill=None, rule="0033c9", pad=20)]}])]}
+    (tmp_path / "l.json").write_text(json.dumps([page]))
+    pptx_export.build(tmp_path / "l.json", tmp_path, tmp_path / "o.pptx", "T")
+    s = Presentation(tmp_path / "o.pptx").slides[0]
+    assert s.shapes.title.text_frame.text == "Tiêu đề"
+    assert [x.table.cell(0, 0).text for x in s.shapes if x.has_table] == ["Ô"]
+    assert s.notes_slide.notes_text_frame.text == "ghi chú"
