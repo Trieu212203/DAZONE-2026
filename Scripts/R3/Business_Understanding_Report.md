@@ -37,8 +37,10 @@ Cụ thể:
 
 Outcome là việc khách hàng có chuyển đổi trong vòng 30 ngày sau khi nhận truyền thông hay không.
 
-- **Outcome = 1:** khách hàng có chuyển đổi, tức là ký khoản vay tiền mặt hoặc mở thẻ tín dụng trong vòng 30 ngày sau truyền thông.
+- **Outcome = 1:** khách hàng có chuyển đổi trong vòng 30 ngày sau truyền thông.
 - **Outcome = 0:** khách hàng không chuyển đổi trong khoảng thời gian quan sát.
+
+Khách hàng có thể ký vay hoặc mở thẻ **bất kể** được truyền thông sản phẩm nào, nên mỗi phép so sánh phải dùng **cùng một outcome ở cả hai nhóm**: ký vay, mở thẻ, hoặc ít nhất một trong hai. Không được lấy tỷ lệ ký vay của nhóm Cash trừ tỷ lệ mở thẻ của nhóm Card.
 
 Ở đây, Credit Card được sử dụng làm nhóm so sánh để đo lường tác động gia tăng của việc truyền thông Cash Loan so với Credit Card.
 
