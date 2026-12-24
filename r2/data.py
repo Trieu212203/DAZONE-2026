@@ -6,24 +6,30 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "Data" / "ZaloPay"
+CSV = " - Sheet1.csv"
 WINDOW = 30  # ngày quan sát sau giao dịch đầu
 GRACE = 1    # giao dịch trong 24h đầu chưa tính là quay lại
 
 
-def load(folder=DATA):
-    folder = Path(folder)
-    cache = folder / "transaction_info.pkl"
-    src = folder / "transaction_info.xlsx"
-    if not src.is_file():
+def load(folder=None):
+    """Đọc ba bảng từ .xlsx (repo DAZONE-2026) hoặc .csv (thư mục Data của repo R2)."""
+    folder = Path(folder) if folder else next((d for d in (DATA, ROOT.parent / "Data") if d.is_dir()), DATA)
+    cache, src = folder / "transaction_info.pkl", folder / "transaction_info.xlsx"
+    if src.is_file():
+        read = lambda name: pd.read_excel(folder / f"{name}.xlsx")
+    elif (folder / f"{src.name}{CSV}").is_file():
+        read = lambda name: pd.read_csv(folder / f"{name}.xlsx{CSV}")
+    else:
         raise FileNotFoundError(f"Thiếu {src}. Giải nén Slide/ZALO_PAY.zip vào {folder}.")
-    if cache.is_file() and cache.stat().st_mtime >= src.stat().st_mtime:
+    if src.is_file() and cache.is_file() and cache.stat().st_mtime >= src.stat().st_mtime:
         tx = pd.read_pickle(cache)
     else:
-        tx = pd.read_excel(src)
-        tx.to_pickle(cache)
+        tx = read("transaction_info")
+        if src.is_file():
+            tx.to_pickle(cache)
     tx["time"] = pd.to_datetime(tx["reqDate"], format="mixed")
-    merchants = pd.read_excel(folder / "merchant_info.xlsx")
-    users = pd.read_excel(folder / "user_info.xlsx", parse_dates=["created_account_date"])
+    merchants, users = read("merchant_info"), read("user_info")
+    users["created_account_date"] = pd.to_datetime(users["created_account_date"])
     tx = tx.merge(merchants, on="appID", how="left", validate="many_to_one")
     return tx, users
 
