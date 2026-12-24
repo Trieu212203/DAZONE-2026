@@ -75,13 +75,15 @@ Bỏ `--quick` để chạy đủ hai seed CV (khoảng 9 phút trên 4 nhân). 
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `run_r3.py`, `r3/`, `tests/` | Pipeline vòng 3.1 |
+| `run_r3.py`, `r3/` | Pipeline vòng 3.1 |
+| `tests/` | Kiểm thử cho cả hai vòng |
 | `docs/r3/` | Bảng kết quả và biểu đồ của lần chạy gần nhất |
 | `Scripts/R3/` | EDA và tài liệu phân tích ban đầu |
-| `run_r2.py`, `r2/` | Pipeline vòng 2 (ZaloPay): framework đánh giá campaign |
-| `docs/r2/report.md` | Báo cáo vòng 2, gồm đính chính bài cũ |
-| `docs/r2/dashboard.html` | Dashboard tương tác vòng 2, mở trực tiếp bằng trình duyệt |
-| `docs/r2/slides.pdf` | Slide vòng 2 (14 trang, tông màu ZaloPay) |
+| `run_r2.py`, `r2/` | Pipeline vòng 2 (ZaloPay): một lệnh dựng lại bảng số, báo cáo, dashboard và slide |
+| `docs/r2/report.md` | Báo cáo vòng 2: EDA, framework, kiểm chứng, so sánh campaign, đề xuất |
+| `docs/r2/dashboard.html` | Dashboard tương tác, mở trực tiếp bằng trình duyệt |
+| `docs/r2/slides.pdf` | Slide vòng 2 (17 trang, tông màu ZaloPay) |
+| `docs/r2/*.csv` | Mọi bảng số dùng trong báo cáo và slide |
 | `Slide/`, `Question/` | Đề thi và bài nộp vòng 2 cũ (số CAC và one-time đã được đính chính) |
 
-Chạy vòng 2: giải nén `Slide/ZALO_PAY.zip` vào `Data/ZaloPay/`, rồi `python run_r2.py`.
+Chạy vòng 2: giải nén `Slide/ZALO_PAY.zip` vào `Data/ZaloPay/`, rồi `python run_r2.py`. Bước slide cần Node, Playwright và mạng (để tải font); thêm `--no-slides` nếu không có. File trong `docs/r2/` do lệnh này sinh ra, nên hãy sửa ở `r2/` thay vì sửa trực tiếp.

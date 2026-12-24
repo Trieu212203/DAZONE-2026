@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from r2 import data, framework
+from r2 import analysis, dashboard, data, framework, text
 
 
 def tx(rows):
@@ -46,3 +46,31 @@ def test_expected_excludes_own_campaign():
                       "organic_retained": [True] * 60 + [False] * 60})
     e = framework.expected_rate(d)
     assert (e[:60] == 0).all() and (e[60:] == 1).all()
+
+
+def test_return_day_ignores_first_24h(npu):
+    assert pd.isna(npu.loc["quick", "back_day"])
+    assert npu.loc["organic", "organic_day"] == 10 and pd.isna(npu.loc["promo", "organic_day"])
+
+
+def test_grace_and_window_can_change():
+    d = tx([("a", "2022-06-01 10:00", 1, 10, 1), ("a", "2022-06-01 13:00", 0, 0, 1),
+            ("b", "2022-06-01", 1, 10, 1), ("b", "2022-06-21", 0, 0, 1), ("c", "2022-12-31", 1, 10, 1)])
+    assert data.build_npu(d, grace=1 / 24)["organic_retained"].to_dict() == {"a": True, "b": True, "c": False}
+    assert not data.build_npu(d, window=14)["organic_retained"].any()
+
+
+def test_dashboard_cells_add_up(npu):
+    c = dashboard.cells(npu)
+    m = npu[npu["mature"]]
+    assert c["npu"].sum() == len(npu) and c["mature"].sum() == len(m)
+    assert c["organic"].sum() == c["o30"].sum() == m["organic_retained"].sum()
+    assert c["retained"].sum() == c["a30"].sum() == m["retained"].sum()
+
+
+def test_text_format():
+    assert text.n(1234567.89, 1) == "1.234.567,9" and text.p(.3526) == "35,3%" and text.sg(-.1616) == "−16,2"
+
+
+def test_ab_size():
+    assert 1150 < analysis.ab_size(.231) < 1250

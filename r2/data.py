@@ -28,7 +28,7 @@ def load(folder=DATA):
     return tx, users
 
 
-def build_npu(tx, window=WINDOW):
+def build_npu(tx, window=WINDOW, grace=GRACE):
     """Mỗi dòng là một user có giao dịch thành công ĐẦU TIÊN gắn với campaign.
 
     Mọi chỉ số chất lượng nằm trong cùng cửa sổ `window` ngày; NPU chưa đủ cửa sổ
@@ -51,10 +51,12 @@ def build_npu(tx, window=WINDOW):
     r["organic"] = (r["campaignID"] == 0) & (r["discountAmount"] == 0)
 
     w = r[r["day"] <= window]
-    back = w[w["day"] >= GRACE]
+    back = w[w["day"] >= grace]
     org = back[back["organic"]]
     users = lambda d: npu.index.isin(d["userID"].unique())
     npu["retained"] = users(back)
+    for name, d in {"back_day": back, "organic_day": org}.items():
+        npu[name] = d.groupby("userID")["day"].min().reindex(npu.index)
     npu["organic_retained"] = users(org)
     npu["n_tx_back"] = back.groupby("userID").size().reindex(npu.index, fill_value=0)
     npu["organic_paid"] = org.groupby("userID")["userChargeAmount"].sum().reindex(npu.index, fill_value=0)

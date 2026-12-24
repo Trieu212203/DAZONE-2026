@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 
+GO, STOP = "Mở rộng", "Dừng/làm lại"
 MIN_NPU = 100  # dưới mức này khoảng tin cậy quá rộng để kết luận
 
 
@@ -12,7 +13,7 @@ def wilson(k, n, z=1.96):
     return mid - half, mid + half
 
 
-def expected_rate(npu):
+def expected_rate(npu, level="report_cat"):
     """Tỷ lệ kỳ vọng của mỗi NPU theo danh mục merchant đầu tiên x tháng, bỏ chính
     campaign của họ ra. Ô quá mỏng (<50 NPU khác) lùi về danh mục, rồi về toàn bộ."""
     y = npu["organic_retained"].astype(float)
@@ -28,13 +29,13 @@ def expected_rate(npu):
         rest = n - m
         return ((tot - own) / rest.where(rest > 0)).where(rest >= 50)
 
-    return leave_out(["report_cat", "month"]).fillna(leave_out(["report_cat"])).fillna(leave_out([]))
+    return leave_out([level, "month"]).fillna(leave_out([level])).fillna(leave_out([]))
 
 
-def campaign_table(npu, min_npu=MIN_NPU):
+def campaign_table(npu, min_npu=MIN_NPU, z=1.96, level="report_cat"):
     total = npu.groupby("campaignID").size()
     m = npu[npu["mature"]].copy()
-    m["expected"] = expected_rate(m)
+    m["expected"] = expected_rate(m, level)
     g = m.groupby("campaignID")
     t = pd.DataFrame({
         "npu": total,
@@ -53,7 +54,7 @@ def campaign_table(npu, min_npu=MIN_NPU):
     })
     t = t[t["npu_mature"] >= min_npu].copy()
     k = m[m["organic_retained"]].groupby("campaignID").size().reindex(t.index, fill_value=0)
-    t["ci_low"], t["ci_high"] = wilson(k, t["npu_mature"])
+    t["ci_low"], t["ci_high"] = wilson(k, t["npu_mature"], z)
     t["promo_only"] = 1 - (t["organic_retention"] / t["retention"])
     t["vs_expected"] = t["organic_retention"] - t["expected"]
     t["cost_per_quality"] = t["discount_30d"] * t["npu_mature"] / k.where(k > 0)
@@ -69,7 +70,7 @@ def campaign_table(npu, min_npu=MIN_NPU):
     t["action"] = np.select(
         [(t["quality"] == "Cao") & cheap, (t["quality"] == "Cao"), (t["quality"] == "Thấp") & ~cheap,
          (t["quality"] == "Thấp")],
-        ["Mở rộng", "Giữ, giảm chi phí", "Dừng/làm lại", "Sửa chất lượng"], "Theo dõi")
+        [GO, "Giữ, giảm chi phí", STOP, "Sửa chất lượng"], "Theo dõi")
     return t.sort_values("npu", ascending=False), bench
 
 
